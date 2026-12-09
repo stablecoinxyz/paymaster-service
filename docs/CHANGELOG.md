@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The sponsorship route checks `x-paymaster-secret` before the body is read. A request without the secret gets `401` and nothing about its payload.
+- A caller that has the secret and sends a body that is not JSON-RPC gets a JSON-RPC error (`-32602`) naming `jsonrpc`, `id`, and `method`. An unknown chain gets the same kind of error and the supported chain names. Neither is reported to Sentry.
+- A failure while setting up a chain returns `500` with `Failed to process request` and no internal `details`.
+- Removed public `GET /debug-sentry`.
+
 ## 0.4.0
 
 - Updated `SignatureVerifyingPaymasterV07` contract to address security issues identified in the audit.

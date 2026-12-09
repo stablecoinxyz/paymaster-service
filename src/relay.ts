@@ -397,6 +397,14 @@ const toClientError = (err: unknown) => {
   };
 };
 
+/** Echo a JSON-RPC id only when it is one of the types the spec allows. */
+export const jsonRpcId = (body: unknown): string | number | null => {
+  if (!body || typeof body !== "object" || !("id" in body)) return null;
+  const id = (body as { id: unknown }).id;
+  if (typeof id === "string" || typeof id === "number" || id === null) return id;
+  return null;
+};
+
 export const createSbcRpcHandler = (
   altoBundlerV07: PimlicoBundlerClient<any>,
   paymasterV07: GetContractReturnType<
@@ -413,15 +421,18 @@ export const createSbcRpcHandler = (
       // reaches Fastify's default handler as a 500, so a caller sending a
       // malformed body was told the server had broken. Every other failure in
       // this handler answers with a JSON-RPC error object; this one now does
-      // too. `id` is unknown at this point, so it is null per JSON-RPC 2.0.
+      // too. `id` is echoed only when the body actually carried one.
+      // Fixed text. fromZodError would echo the caller's own field names
+      // (an x402 body lists x402Version, paymentPayload, paymentRequirements),
+      // and the proxy forwards this object straight to that caller.
       const err = new RpcError(
-        fromZodError(parsedBody.error).message,
+        "Request must be a JSON-RPC 2.0 object with jsonrpc, id, and method",
         ValidationErrors.InvalidFields
       );
       console.error(`RPC handler rejected a malformed request: ${err.message}`);
       return {
         jsonrpc: "2.0",
-        id: null,
+        id: jsonRpcId(body),
         error: toClientError(err),
       };
     }

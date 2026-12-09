@@ -224,6 +224,23 @@ async function main(): Promise<void> {
       const res = await post({ "x-paymaster-secret": "not-the-secret" }, rpc("pm_getPaymasterStubData", []));
       check("a request with the wrong secret is refused", res.status === 401, `status ${res.status}`);
     }
+    {
+      const res = await fetch(`${base}/rpc/v1/${CHAIN}`, {
+        method: "POST",
+        headers: { "content-type": "multipart/form-data; boundary=XBOUND" },
+        body: "--XBOUND\r\n",
+      });
+      const text = await res.text();
+      check(
+        "a body with no secret is refused before it is parsed",
+        res.status === 401 && !text.includes("XBOUND") && !text.toLowerCase().includes("multipart"),
+        `status ${res.status} ${text.slice(0, 80)}`,
+      );
+    }
+    {
+      const res = await fetch(`${base}/debug-sentry`);
+      check("GET /debug-sentry is gone", res.status === 404, `status ${res.status}`);
+    }
 
     if (!secret) {
       // Not `return`: that would run the finally and then leave main() before
@@ -241,15 +258,44 @@ async function main(): Promise<void> {
     console.log("\ninput handling");
     {
       const res = await post(auth, rpc("pm_getPaymasterStubData", []), "dogecoin");
-      check("an unsupported chain is a 400, not a 500", res.status === 400, `status ${res.status}`);
+      const body = (await res.json()) as { jsonrpc?: string; error?: { code?: number; message?: string }; details?: unknown };
+      check(
+        "an unsupported chain is a JSON-RPC error naming the supported chains",
+        res.status < 500 &&
+          body.jsonrpc === "2.0" &&
+          body.error?.code === -32602 &&
+          body.error.message?.includes("baseSepolia") === true &&
+          body.error.message?.includes("radius") === true &&
+          body.details === undefined,
+        `status ${res.status} ${JSON.stringify(body).slice(0, 120)}`,
+      );
     }
     {
-      const res = await post(auth, { not: "a json-rpc request" });
-      const body = (await res.json()) as { error?: { code?: number }; jsonrpc?: string };
+      const res = await post(auth, { x402Version: 1, paymentPayload: {}, paymentRequirements: {} });
+      const body = (await res.json()) as { error?: { code?: number; message?: string }; jsonrpc?: string };
+      const text = JSON.stringify(body);
       check(
-        "a malformed body is a JSON-RPC error, not a 5xx",
-        res.status < 500 && body.jsonrpc === "2.0" && typeof body.error?.code === "number",
-        `status ${res.status} ${JSON.stringify(body).slice(0, 60)}`,
+        "a non-JSON-RPC body names the required fields and does not echo the caller's keys",
+        res.status < 500 &&
+          body.jsonrpc === "2.0" &&
+          body.error?.code === -32602 &&
+          body.error.message?.includes("jsonrpc") === true &&
+          !text.includes("x402Version"),
+        `status ${res.status} ${text.slice(0, 120)}`,
+      );
+    }
+    {
+      const res = await fetch(`${base}/rpc/v1/${CHAIN}`, {
+        method: "POST",
+        headers: { "content-type": "multipart/form-data; boundary=XBOUND", "x-paymaster-secret": secret },
+        body: "--XBOUND\r\n",
+      });
+      const text = await res.text();
+      const body = JSON.parse(text) as { jsonrpc?: string; error?: { code?: number } };
+      check(
+        "a bad content type with the secret is a JSON-RPC error and does not echo the body",
+        res.status < 500 && body.jsonrpc === "2.0" && body.error?.code === -32602 && !text.includes("XBOUND"),
+        `status ${res.status} ${text.slice(0, 120)}`,
       );
     }
     {

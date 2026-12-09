@@ -156,9 +156,11 @@ The service validates all incoming requests using Zod schemas in `src/helpers/sc
 
 ### Error Handling
 
-- Sentry is integrated for error tracking (`src/index.ts`, `src/routes/index.ts`)
-- Custom RPC errors defined in `src/helpers/schema.ts`
-- Chain validation ensures only supported chains are processed
+- `POST /rpc/v1/:chain` checks `x-paymaster-secret` in an `onRequest` hook, before the body is parsed. A missing or wrong secret is `401` and is not reported to Sentry.
+- A caller that passes the secret gets a JSON-RPC error for a body that is not JSON-RPC, and for a chain outside `base`, `baseSepolia`, `radiusTestnet`, and `radius`. Those are not reported to Sentry.
+- A failure while setting up a chain is `500` with `Failed to process request` and no `details`. The internal error is logged and sent to Sentry.
+- Sentry's Fastify error hook ignores client parse errors (4xx and the Fastify content-type parser codes). Unexpected exceptions are still captured (`src/index.ts`, `src/routes/index.ts`).
+- Custom RPC errors are defined in `src/helpers/schema.ts`.
 
 ## Key Implementation Details
 
