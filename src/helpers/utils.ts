@@ -8,66 +8,25 @@ import { localhost, base, baseSepolia, hardhat } from "viem/chains";
 import { privateKeyToAccount } from "viem/accounts";
 import "dotenv/config";
 
-// Radius Testnet chain
-const radiusTestnet = {
-  id: 72344,
-  name: "Radius Testnet",
-  network: "radiusTestnet",
-  nativeCurrency: { name: "Radius", symbol: "USD", decimals: 18 },
-  rpcUrls: {
-    default: {
-      http: ["https://rpc.testnet.radiustech.xyz"],
-    },
-    public: {
-      http: ["https://rpc.testnet.radiustech.xyz"],
-    },
-  },
-};
-
-// Radius Mainnet chain
-const radius = {
-  id: 723487,
-  name: "Radius",
-  network: "radius",
-  nativeCurrency: { name: "Radius", symbol: "USD", decimals: 18 },
-  rpcUrls: {
-    default: {
-      http: ["https://rpc.radiustech.xyz"],
-    },
-    public: {
-      http: ["https://rpc.radiustech.xyz"],
-    },
-  },
-};
-
-export const ENTRYPOINT_ADDRESS_V07_RADIUS_TESTNET = "0xfA15FF1e8e3a66737fb161e4f9Fa8935daD7B04F";
-export const ENTRYPOINT_ADDRESS_V07_RADIUS = "0xfA15FF1e8e3a66737fb161e4f9Fa8935daD7B04F";
+const ENTRYPOINT_ADDRESS_V07 = "0x0000000071727De22E5E9d8BAf0edAc6f37da032" as `0x${string}`;
 
 /**
- * Returns the correct EntryPoint address for the given chain.
+ * Returns the EntryPoint address for the given chain.
+ * Every supported chain uses the canonical v0.7 EntryPoint.
  * @param chain The name of the chain.
  * @returns The EntryPoint address for the chain.
  */
 export const getEntryPointAddress = (chain: string): `0x${string}` => {
-  if (chain === "radiusTestnet") {
-    return ENTRYPOINT_ADDRESS_V07_RADIUS_TESTNET;
+  if (!isChainSupported(chain)) {
+    throw new Error(`Unsupported chain: ${chain}`);
   }
-  if (chain === "radius") {
-    return ENTRYPOINT_ADDRESS_V07_RADIUS;
-  }
-  // For all other chains, use the canonical v0.7 EntryPoint
-  // This is imported from permissionless/utils in the calling code
-  return "0x0000000071727De22E5E9d8BAf0edAc6f37da032" as `0x${string}`;
+  return ENTRYPOINT_ADDRESS_V07;
 };
 
 // Names of the environment variables holding each chain's paymaster proxy address.
-// Radius mainnet and testnet share a deployment address but are kept separate so
-// they can diverge without touching callers.
 const PAYMASTER_PROXY_ENV_VARS: Record<string, string> = {
   base: "PAYMASTER_PROXY_ADDRESS",
   baseSepolia: "PAYMASTER_PROXY_ADDRESS",
-  radiusTestnet: "PAYMASTER_PROXY_ADDRESS_RADIUS_TESTNET",
-  radius: "PAYMASTER_PROXY_ADDRESS_RADIUS",
 };
 
 /**
@@ -116,8 +75,6 @@ export const isChainSupported = (chain: string) => {
   return (
     chain === "baseSepolia" ||
     chain === "base" ||
-    chain === "radiusTestnet" ||
-    chain === "radius" ||
     chain === "localhost" ||
     chain === "hardhat"
   );
@@ -133,10 +90,6 @@ export const getChain = (chain: string): Chain => {
     return baseSepolia;
   } else if (chain === "base") {
     return base;
-  } else if (chain === "radiusTestnet") {
-    return radiusTestnet;
-  } else if (chain === "radius") {
-    return radius;
   } else if (chain === "localhost") {
     return localhost;
   } else if (chain === "hardhat") {
@@ -194,8 +147,6 @@ export const getTrustedSignerWalletClient = (chain: string) => {
 const RPC_URL_ENV_VARS: Record<string, string> = {
   baseSepolia: "BASE_SEPOLIA_RPC_URL",
   base: "BASE_RPC_URL",
-  radiusTestnet: "RADIUS_TESTNET_RPC_URL",
-  radius: "RADIUS_RPC_URL",
   localhost: "LOCALHOST_RPC_URL",
   hardhat: "LOCALHOST_RPC_URL",
 };
@@ -203,8 +154,6 @@ const RPC_URL_ENV_VARS: Record<string, string> = {
 const BUNDLER_URL_ENV_VARS: Record<string, string> = {
   baseSepolia: "BASE_SEPOLIA_BUNDLER_URL",
   base: "BASE_BUNDLER_URL",
-  radiusTestnet: "RADIUS_TESTNET_BUNDLER_URL",
-  radius: "RADIUS_BUNDLER_URL",
   localhost: "LOCALHOST_BUNDLER_URL",
   hardhat: "LOCALHOST_BUNDLER_URL",
 };
@@ -263,10 +212,6 @@ export const getScannerUrl = (chain: string) => {
     return "https://sepolia.basescan.org";
   } else if (chain === "base") {
     return "https://basescan.org";
-  } else if (chain === "radiusTestnet") {
-    return "https://testnet.radiustech.xyz";
-  } else if (chain === "radius") {
-    return "https://network.radiustech.xyz";
   } else if (chain === "localhost" || chain === "hardhat") {
     return "http://localhost:8545";
   }

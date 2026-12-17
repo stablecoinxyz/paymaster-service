@@ -51,7 +51,7 @@ export async function main(hre: HardhatRuntimeEnvironment): Promise<void> {
       paymaster.read.maxAllowedGasCost([]) as Promise<bigint>
     ]);
 
-    // Get balance information (use the chain-specific EntryPoint, e.g. custom on Radius)
+    // Get balance information from the chain's EntryPoint.
     const entryPointContract = getContract({
       address: getEntryPointAddress(chain),
       abi: ENTRYPOINT_V07_ABI,

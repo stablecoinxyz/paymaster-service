@@ -115,16 +115,6 @@ const config: HardhatUserConfig = {
       url: process.env.BASE_SEPOLIA_RPC_URL || "",
       accounts: process.env.DEPLOYER_PRIVATE_KEY ? [process.env.DEPLOYER_PRIVATE_KEY] : [],
       chainId: 84532
-    },
-    radiusTestnet: {
-      url: process.env.RADIUS_TESTNET_RPC_URL || "",
-      accounts: process.env.DEPLOYER_PRIVATE_KEY ? [process.env.DEPLOYER_PRIVATE_KEY] : [],
-      chainId: 72344
-    },
-    radius: {
-      url: process.env.RADIUS_RPC_URL || "",
-      accounts: process.env.DEPLOYER_PRIVATE_KEY ? [process.env.DEPLOYER_PRIVATE_KEY] : [],
-      chainId: 723487
     }
   },
   etherscan: {
@@ -135,8 +125,6 @@ const config: HardhatUserConfig = {
       optimism: process.env.OPTIMISM_API_KEY || "",
       base: process.env.BASESCAN_API_KEY || "",
       baseSepolia: process.env.BASESCAN_API_KEY || "",
-      radiusTestnet: process.env.RADIUS_TESTNET_API_KEY || "",
-      radius: process.env.RADIUS_API_KEY || "",
     },
     customChains: [
       {
@@ -145,22 +133,6 @@ const config: HardhatUserConfig = {
         urls: {
           apiURL: "https://api-sepolia.basescan.org/api",
           browserURL: "https://sepolia.basescan.org"
-        }
-      },
-      {
-        network: "radiusTestnet",
-        chainId: 72344,
-        urls: {
-          apiURL: "https://testnet.radiustech.xyz/api",
-          browserURL: "https://testnet.radiustech.xyz"
-        }
-      },
-      {
-        network: "radius",
-        chainId: 723487,
-        urls: {
-          apiURL: "https://network.radiustech.xyz/api",
-          browserURL: "https://network.radiustech.xyz"
         }
       }
     ]

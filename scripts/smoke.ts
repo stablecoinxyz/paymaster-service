@@ -264,8 +264,7 @@ async function main(): Promise<void> {
         res.status < 500 &&
           body.jsonrpc === "2.0" &&
           body.error?.code === -32602 &&
-          body.error.message?.includes("baseSepolia") === true &&
-          body.error.message?.includes("radius") === true &&
+          body.error.message?.includes("Supported chains: base, baseSepolia") === true &&
           body.details === undefined,
         `status ${res.status} ${JSON.stringify(body).slice(0, 120)}`,
       );

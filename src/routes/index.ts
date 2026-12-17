@@ -32,9 +32,9 @@ interface CustomRouteGenericParam {
   Params: IParams;
 }
 
-type SupportedChain = "base" | "baseSepolia" | "radiusTestnet" | "radius";
+type SupportedChain = "base" | "baseSepolia";
 
-const SUPPORTED_CHAINS: SupportedChain[] = ["base", "baseSepolia", "radiusTestnet", "radius"];
+const SUPPORTED_CHAINS: SupportedChain[] = ["base", "baseSepolia"];
 
 // Centralized per-chain paymaster address configuration, validated at startup.
 // getPaymasterProxyAddress is the single source of truth shared with the admin

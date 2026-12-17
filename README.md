@@ -6,9 +6,6 @@ Currently, the service supports v0.7 of the Account Abstraction standard. The pa
 
 - Base Sepolia (EntryPoint: `0x0000000071727De22E5E9d8BAf0edAc6f37da032`)
 - Base Mainnet (EntryPoint: `0x0000000071727De22E5E9d8BAf0edAc6f37da032`)
-- Radius Testnet (EntryPoint: `0xfA15FF1e8e3a66737fb161e4f9Fa8935daD7B04F`)
-
-**Note:** Radius Testnet uses a custom EntryPoint deployment, not the canonical v0.7 address.
 
 The [admin scripts](./docs/ADMIN-README.md) are capable of deploying the paymaster contract to other EVM-compatible chains.
 
@@ -30,17 +27,11 @@ BASE_SEPOLIA_BUNDLER_URL=""
 BASE_RPC_URL=""
 BASE_BUNDLER_URL=""
 
-# Radius Testnet
-RADIUS_TESTNET_RPC_URL=""
-RADIUS_TESTNET_BUNDLER_URL=""
-
 # Block explorer API keys
 BASESCAN_API_KEY=""
-RADIUS_TESTNET_API_KEY=""
 
-# Proxy addresses (different for each network)
-PROXY_ADDRESS=""  # Base Sepolia/Mainnet
-PAYMASTER_PROXY_ADDRESS_RADIUS_TESTNET=""  # Radius Testnet
+# Proxy address of the paymaster on Base and Base Sepolia
+PROXY_ADDRESS=""
 
 # Deployer wallet private key
 DEPLOYER_PRIVATE_KEY="0x..."
@@ -62,23 +53,6 @@ npm run copy
 ## Admin Tasks
 
 For details on the admin tasks, such as deploying, upgrading, funding the paymaster, etc., see the [ADMIN-README.md](docs/ADMIN-README.md) file.
-
-### Radius Testnet Quick Commands
-
-For Radius Testnet, use these convenience scripts:
-
-```bash
-# Check paymaster deposit balance
-npm run check-radius
-
-# Fund the paymaster (default: 0.5 USD)
-npm run fund-radius
-
-# Fund with custom amount
-DEPOSIT_AMOUNT=1 npm run fund-radius
-```
-
-These scripts use the `PAYMASTER_PROXY_ADDRESS_RADIUS_TESTNET` environment variable and the custom Radius EntryPoint (`0xfA15FF1e8e3a66737fb161e4f9Fa8935daD7B04F`).
 
 ## Development Frameworks
 

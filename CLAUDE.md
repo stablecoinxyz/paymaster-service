@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a UUPS-upgradeable ERC-4337 v0.7 paymaster service built with Fastify and deployed to Railway. It sponsors UserOperations if they have a valid EIP-712 signature from a trusted signer. The service supports Base Sepolia, Base Mainnet, and Radius Testnet.
+This is a UUPS-upgradeable ERC-4337 v0.7 paymaster service built with Fastify and deployed to Railway. It sponsors UserOperations if they have a valid EIP-712 signature from a trusted signer. The service supports Base Sepolia and Base Mainnet. Radius was removed when that network shut down.
 
 ## Development Commands
 
@@ -119,7 +119,6 @@ All methods are handled in `src/relay.ts`:
 Supported chains are defined in `src/helpers/utils.ts`:
 - `baseSepolia` - Base Sepolia testnet
 - `base` - Base mainnet
-- `radiusTestnet` - Radius testnet (custom chain config)
 - `localhost` / `hardhat` - Local development
 
 Each chain requires env vars for: RPC URL, Bundler URL, and API keys.
@@ -157,7 +156,7 @@ The service validates all incoming requests using Zod schemas in `src/helpers/sc
 ### Error Handling
 
 - `POST /rpc/v1/:chain` checks `x-paymaster-secret` in an `onRequest` hook, before the body is parsed. A missing or wrong secret is `401` and is not reported to Sentry.
-- A caller that passes the secret gets a JSON-RPC error for a body that is not JSON-RPC, and for a chain outside `base`, `baseSepolia`, `radiusTestnet`, and `radius`. Those are not reported to Sentry.
+- A caller that passes the secret gets a JSON-RPC error for a body that is not JSON-RPC, and for a chain outside `base` and `baseSepolia`. Those are not reported to Sentry.
 - A failure while setting up a chain is `500` with `Failed to process request` and no `details`. The internal error is logged and sent to Sentry.
 - Sentry's Fastify error hook ignores client parse errors (4xx and the Fastify content-type parser codes). Unexpected exceptions are still captured (`src/index.ts`, `src/routes/index.ts`).
 - Custom RPC errors are defined in `src/helpers/schema.ts`.
